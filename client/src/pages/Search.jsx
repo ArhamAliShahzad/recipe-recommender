@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import IngredientInput from '../components/IngredientInput';
 import RecipeCard from '../components/RecipeCard';
 import { recommendRecipes } from '../utils/api';
@@ -11,14 +12,34 @@ export default function Search() {
     const [loading, setLoading] = useState(false);
     const [searched, setSearched] = useState(false);
 
+    const [limitReached, setLimitReached] = useState(false);
+
     const handleSearch = async () => {
         if (ingredients.length === 0) return;
+
+        // Daily limit check (50 searches)
+        const today = new Date().toDateString();
+        const lastDate = localStorage.getItem('aura_last_search_date');
+        let count = parseInt(localStorage.getItem('aura_daily_search_count') || '0', 10);
+
+        if (lastDate !== today) {
+            count = 0;
+            localStorage.setItem('aura_last_search_date', today);
+        }
+
+        if (count >= 50) {
+            setLimitReached(true);
+            return;
+        }
+
         setLoading(true);
         setSearched(true);
+        setLimitReached(false);
 
         // Track search count for dev dashboard
-        const prev = parseInt(localStorage.getItem('aura_total_searches') || '0', 10);
-        localStorage.setItem('aura_total_searches', String(prev + 1));
+        const prevTotal = parseInt(localStorage.getItem('aura_total_searches') || '0', 10);
+        localStorage.setItem('aura_total_searches', String(prevTotal + 1));
+        localStorage.setItem('aura_daily_search_count', String(count + 1));
 
         try {
             const recs = await recommendRecipes(ingredients);
@@ -57,6 +78,16 @@ export default function Search() {
                         </label>
 
                         <IngredientInput onChange={setIngredients} />
+
+                        {limitReached && (
+                            <div className="alert alert-warning bg-warning bg-opacity-10 border-warning border-opacity-25 text-warning mt-4 animate-up" role="alert">
+                                <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                                <strong>Daily Limit Reached!</strong> As a Home Chef (Free) user, you've used your 50 searches for today. Upgrade to Culinary Pro for unlimited matches.
+                                <div className="mt-2">
+                                    <Link to="/about#pricing" className="btn btn-sm btn-outline-warning">View Professional Plans</Link>
+                                </div>
+                            </div>
+                        )}
 
                         <div className="d-flex flex-column align-items-center mt-4">
                             <button

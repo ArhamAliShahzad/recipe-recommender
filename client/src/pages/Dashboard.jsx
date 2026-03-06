@@ -8,11 +8,11 @@ export default function Dashboard() {
     <div className="container py-5 mt-4 animate-up">
       <div className="d-flex flex-wrap justify-content-between align-items-end mb-5 border-bottom border-light border-opacity-10 pb-4">
         <div>
-          <span className="badge-gold mb-2 d-inline-block small fw-600">PREMIUM MEMBER</span>
+          <span className="badge-gold mb-2 d-inline-block small fw-600" style={{ letterSpacing: '1px' }}>HOME CHEF (FREE)</span>
           <h2 className="display-5 fw-700 mb-0">
             Welcome, <span className="gradient-text">{user?.name || user?.email?.split('@')[0]}</span>
           </h2>
-          <p className="text-secondary mt-1 mb-0">Manage your culinary preferences and saved favorites.</p>
+          <p className="text-secondary mt-1 mb-0">Manage your culinary preferences and 50 daily AI searches.</p>
         </div>
         <div className="d-flex gap-3 mt-3 mt-md-0">
           <Link to="/search" className="btn btn-premium px-4">
